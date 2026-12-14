@@ -91,16 +91,21 @@ function _cti_civix_civicrm_config(&$config = NULL) {
   }
   $configured = TRUE;
 
-  $template =& CRM_Core_Smarty::singleton();
+  $template = CRM_Core_Smarty::singleton();
 
   $extRoot = dirname(__FILE__) . DIRECTORY_SEPARATOR;
   $extDir = $extRoot . 'templates';
 
-  if (is_array($template->template_dir)) {
-    array_unshift($template->template_dir, $extDir);
+  // Smarty 3+ keeps template_dir protected, so only Smarty 2 can write it
+  // directly. Same approach as core's smarty-v2 mixin.
+  $isSmarty2 = isset($template->_version) && version_compare($template->_version, 3, '<');
+  $templateDirs = (array) ($isSmarty2 ? $template->template_dir : $template->getTemplateDir());
+  array_unshift($templateDirs, $extDir);
+  if ($isSmarty2) {
+    $template->template_dir = $templateDirs;
   }
   else {
-    $template->template_dir = array($extDir, $template->template_dir);
+    $template->setTemplateDir($templateDirs);
   }
 
   $include_path = $extRoot . PATH_SEPARATOR . get_include_path();
@@ -243,7 +248,7 @@ function _cti_civix_find_files($dir, $pattern) {
     if ($dh = opendir($subdir)) {
       while (FALSE !== ($entry = readdir($dh))) {
         $path = $subdir . DIRECTORY_SEPARATOR . $entry;
-        if ($entry{0} == '.') {
+        if ($entry[0] == '.') {
         }
         elseif (is_dir($path)) {
           $todos[] = $path;
@@ -435,12 +440,8 @@ function _cti_civix_fixNavigationMenuItems(&$nodes, &$maxNavID, $parentID) {
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_alterSettingsFolders
  */
 function _cti_civix_civicrm_alterSettingsFolders(&$metaDataFolders = NULL) {
-  static $configured = FALSE;
-  if ($configured) {
-    return;
-  }
-  $configured = TRUE;
-
+  // No static guard: the hook runs again whenever the settings metadata cache
+  // is rebuilt, and each run starts from a fresh list of folders.
   $settingsDir = __DIR__ . DIRECTORY_SEPARATOR . 'settings';
   if (is_dir($settingsDir) && !in_array($settingsDir, $metaDataFolders)) {
     $metaDataFolders[] = $settingsDir;
