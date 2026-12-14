@@ -13,7 +13,8 @@ require_once __DIR__ . '/../../../../BaseHeadlessTest.php';
  */
 class CRM_Cti_Hook_Post_SyncParticipantTest extends BaseHeadlessTest {
 
-  public function setUp() {
+  public function setUp(): void {
+    parent::setUp();
     //Fabricate default settings
     SettingFabricator::fabricate();
   }
