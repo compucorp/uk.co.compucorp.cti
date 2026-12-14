@@ -22,7 +22,7 @@ class CRM_Cti_Test_Hook_Post_MockUpAPI extends CRM_Cti_Hook_Post_SyncParticipant
   protected function callAPI($data, $sessionID) {
     $status = 200;
     $response = '{"Details": null,"Message":"Registration created","Reference": "4","ReferenceObject": null,"Severity": "Info"}';
-    $this->updateParticipantSyncStatus($status, json_decode($response, TRUE));
+    $this->updateParticipantSyncStatus($status, $response);
   }
 
 }
